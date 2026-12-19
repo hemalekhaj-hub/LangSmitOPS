@@ -1,4 +1,6 @@
 """Builds the LangGraph workflow: parallel fan-out/fan-in, then a quality loop."""
+from functools import lru_cache
+
 from langgraph.graph import END, START, StateGraph
 
 from app.config import settings
@@ -54,3 +56,9 @@ def build_workflow():
     workflow.add_edge("improve", "evaluate")
 
     return workflow.compile()
+
+
+@lru_cache(maxsize=1)
+def get_workflow():
+    """Compile the graph once and share it between the API and the UI."""
+    return build_workflow()
